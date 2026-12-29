@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TOEIC 990 マスタリー</title>
+<meta name="description" content="TOEIC L&R 990点を狙うための設計図と、上級文法・Part 6・Part 7複数文書の弱点特化ドリル。進捗は端末に保存し、ログインすると端末間で同期。">
+<meta name="theme-color" content="#0f1417" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a class="skip" href="#main">本文へ</a>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><img src="./icon.svg" alt="" width="32" height="32"><div><strong>TOEIC 990 マスタリー</strong><small>L&amp;R 満点への設計図と弱点ドリル</small></div></div>
+    <div class="top-actions">
+      <span class="sync-dot" id="syncDot" title="同期状態" aria-live="polite">端末内</span>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="表示テーマを切り替える">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+<nav class="nav" id="nav" aria-label="メニュー">
+  <a href="#home" data-view="home"><span class="ni">⌂</span><span>ホーム</span></a>
+  <a href="#drill" data-view="drill"><span class="ni">✎</span><span>ドリル</span></a>
+  <a href="#strategy" data-view="strategy"><span class="ni">◎</span><span>戦略</span></a>
+  <a href="#roadmap" data-view="roadmap"><span class="ni">⇢</span><span>計画</span></a>
+  <a href="#record" data-view="record"><span class="ni">☰</span><span>記録・同期</span></a>
+</nav>
+
+<main id="main">
+
+<!-- ============ HOME ============ -->
+<section class="view" id="view-home" data-view="home">
+  <div class="hero card">
+    <p class="kicker">現在地 → 目標</p>
+    <h1>630 から 990 へ。<br>今日やるのは、穴を1つ潰すこと。</h1>
+    <div class="gauge">
+      <div><span class="k">現在地（推定）</span><span class="v">630</span><span class="n">実測20問から推定・誤差±60〜80</span></div>
+      <div><span class="k">目標</span><span class="v">990</span><span class="n">L 495 ＋ R 495</span></div>
+      <div><span class="k">距離</span><span class="v">＋360</span><span class="n">Listening は未測定</span></div>
+    </div>
+    <div class="cta-row">
+      <button class="btn primary lg" type="button" id="homeStart">今日のドリルを始める</button>
+      <span class="hint" id="homeHint">未消化の論点から10問を出します</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 class="h">論点の消し込み</h2>
+      <p class="muted">各問は「直近2回連続で正解」で消し込み。全論点を消し込むまで出題を続けます。</p>
+      <div class="meter"><i id="masterBar"></i></div>
+      <p class="big-num"><span id="masterNum">0</span><small> / 30 論点</small></p>
+      <div class="chips" id="catChips"></div>
+    </div>
+    <div class="card">
+      <h2 class="h">次の一手</h2>
+      <ol class="steps">
+        <li><strong>公式テストを1回受ける</strong><span>Listening の実数が出るまで、配分はすべて仮説。</span></li>
+        <li><strong>上級文法の穴を埋める</strong><span>仮定法・時制の一致・倒置・語法・一致。範囲は有限。</span></li>
+        <li><strong>複数文書参照（DP・TP）</strong><span>どの文書とどの文書を掛け合わせたかを毎問書き出す。</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card note">
+    <h2 class="h">先に言っておく前提</h2>
+    <p>ビジネスで英語を使う要件の多くは 860 前後で満たせます。990 は 860 より数百時間多く必要で、その時間は他の準備に回せません。<strong>満点を取ると決めた場合の設計図</strong>として使ってください。</p>
+  </div>
+</section>
+
+<!-- ============ DRILL ============ -->
+<section class="view" id="view-drill" data-view="drill" hidden>
+  <div class="view-head">
+    <h1>弱点特化ドリル</h1>
+    <p class="muted">30問・自作問題（公式教材の複製ではありません）。選択肢は毎回並べ替えます。キーボードは 1〜4 で選択、Enter で次へ。</p>
+  </div>
+  <div class="seg" id="modeSeg" role="tablist" aria-label="出題範囲">
+    <button type="button" data-mode="smart" aria-pressed="true">おすすめ10問</button>
+    <button type="button" data-mode="all" aria-pressed="false">全30問</button>
+    <button type="button" data-mode="wrong" aria-pressed="false">誤答のみ</button>
+  </div>
+  <div class="seg seg-wrap" id="catSeg" aria-label="分野"></div>
+  <div class="card drill" id="drillCard"></div>
+</section>
+
+<!-- ============ STRATEGY ============ -->
+<section class="view" id="view-strategy" data-view="strategy" hidden>
+  <div class="view-head">
+    <h1>満点の戦略</h1>
+    <p class="muted">採点の仕組み → 現在地 → パート別の阻害要因 → Reading の時間配分。</p>
+  </div>
+  <div class="seg" id="stratSeg">
+    <button type="button" data-s="score" aria-pressed="true">採点の仕組み</button>
+    <button type="button" data-s="diag" aria-pressed="false">現在地の診断</button>
+    <button type="button" data-s="parts" aria-pressed="false">パート別</button>
+    <button type="button" data-s="time" aria-pressed="false">時間配分</button>
+  </div>
+
+  <div class="strat" data-s="score">
+    <div class="card"><h2 class="h">1問5点ではない</h2>
+      <p>L&amp;R は配点が公表されていません。全200問の正答数（素点）を統計処理（等化）で L 5〜495・R 5〜495、合計10〜990点の5点刻みに換算します。「Part 7 は54問だから270点」という計算は成り立ちません。</p>
+      <p><strong>誤答の減点はありません。</strong>分からない問題も必ずマークします。</p></div>
+    <div class="card"><h2 class="h">全問正解でなくても990は出る</h2>
+      <p>換算は回ごとの難易度で変わるため、990 でも数問の誤答が許される回があります。ただし許容幅は回次で変わり、事前には分かりません。<strong>実戦上は全問正解を前提に訓練します。</strong></p></div>
+    <div class="card"><h2 class="h">試験の構成</h2>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>セクション</th><th>パート</th><th class="num">問題数</th><th class="num">時間</th><th class="num">スコア</th></tr></thead>
+        <tbody>
+          <tr><td><b>Listening</b></td><td>Part 1〜4</td><td class="num">100問</td><td class="num">約45分</td><td class="num">5〜495</td></tr>
+          <tr><td><b>Reading</b></td><td>Part 5〜7</td><td class="num">100問</td><td class="num">75分</td><td class="num">5〜495</td></tr>
+          <tr><td><b>合計</b></td><td>全7パート</td><td class="num">200問</td><td class="num">約2時間</td><td class="num">10〜990</td></tr>
+        </tbody></table></div>
+      <p class="muted sm">Listening は音声のペースで進むため、時間配分を自分で決められるのは Reading の75分だけです。</p></div>
+  </div>
+
+  <div class="strat" data-s="diag" hidden>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>領域</th><th class="num">実測</th><th>判定</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><b>文法・構造</b><br><span class="muted sm">Part 5 相当</span></td><td class="num">5/11</td><td><span class="pill bad">要再構築</span></td><td>上級文法が全滅。仮定法・時制の一致・倒置をすべて落とした。基本文法は機能している。</td></tr>
+        <tr><td><b>読解・談話</b><br><span class="muted sm">Part 6・7 相当</span></td><td class="num">4/8</td><td><span class="pill warn">部分的</span></td><td>単一文書は読める。<b>複数文書参照（DP・TP）が弱い。</b>文書Aの条件を文書Bの事例に当てはめる処理で落ちる。</td></tr>
+        <tr><td><b>処理速度</b></td><td class="num">目標内</td><td><span class="pill ok">機能</span></td><td>5問を4分で完了。本番ペースに遅れていない。</td></tr>
+        <tr><td><b>Listening</b></td><td class="num">—</td><td><span class="pill bad">未測定</span></td><td>一度も測っていない。満点の半分（495点）が不明。<b>最大の情報欠損。</b></td></tr>
+      </tbody></table></div>
+    <div class="card"><h2 class="h">診断から出る結論</h2>
+      <p><strong>速度訓練は不要。精度訓練だけでよい。</strong>文法の穴は範囲が有限なので潰せます。</p>
+      <p>優先順位：① Listening の測定 → ② 上級文法 → ③ 複数文書参照 → ④ 語彙の上積み。①を飛ばすと残りの配分が決まりません。</p></div>
+  </div>
+
+  <div class="strat" data-s="parts" hidden>
+    <p class="muted">860 までは落とさなくても、990 で落ちる論点だけを並べています。</p>
+    <div class="parts" id="partsList"></div>
+  </div>
+
+  <div class="strat" data-s="time" hidden>
+    <div class="alloc">
+      <div class="ar head"><span>Part</span><span>形式</span><span>配分</span><span>1問あたり</span></div>
+      <div class="ar"><span>5</span><span>短文穴埋め 30問</span><span>10分</span><span>20秒</span></div>
+      <div class="ar"><span>6</span><span>長文穴埋め 16問・4セット</span><span>8分</span><span>1セット2分</span></div>
+      <div class="ar"><span>7</span><span>読解 54問（SP29・DP10・TP15）</span><span>57分</span><span>約63秒</span></div>
+      <div class="ar total"><span>計</span><span>100問</span><span>75分</span><span>—</span></div>
+    </div>
+    <div class="card"><p><strong>Part 5 で20秒を超えたら飛ばす。</strong>満点帯で多い失点は、Part 5 の難問1問に90秒使い、Part 7 の最後の数問を勘で塗って終わる形です。難問に加点はありません。</p>
+      <p class="muted">ドリルの Part 5 系の問題には20秒の目安タイマーを表示します。</p></div>
+  </div>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="view" id="view-roadmap" data-view="roadmap" hidden>
+  <div class="view-head">
+    <h1>12ヶ月の計画</h1>
+    <p class="muted">630 から 990 は1年では届かない前提で、「1年で 860、そこで満点を追うか判断する」設計です。期間・時間は一般的な目安で、個人の学習効率は測っていません。</p>
+  </div>
+  <ol class="timeline" id="timeline"></ol>
+  <div class="card note">
+    <h2 class="h">この計画の穴</h2>
+    <ul class="plain">
+      <li><strong>Listening が未測定。</strong>実測後に Month 2–6 を組み替える可能性が高い。</li>
+      <li><strong>必要時間は推定。</strong>個人の学習効率は測っていない。</li>
+      <li><strong>満点に必要な語彙量（約1万語）は通説で、公式の裏付けはない。</strong></li>
+    </ul>
+  </div>
+  <div class="card"><h2 class="h">教材の優先順位</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>用途</th><th>教材</th><th>理由</th></tr></thead><tbody>
+      <tr><td><b>現在地の測定</b></td><td>公式 TOEIC L&amp;R 公開テスト</td><td>模試の推定値では ±80 の幅が消えない。実数が要る。受験料は公式サイトで確認。</td></tr>
+      <tr><td><b>素点換算の確認</b></td><td>公式問題集の換算表</td><td>目標スコアに対する誤答許容数を自分の数字で把握する。</td></tr>
+      <tr><td><b>満点特化</b></td><td>990点攻略系の高負荷教材</td><td>Part 2 間接応答、Part 6 の後方根拠など。<b>860 到達後に投入。</b></td></tr>
+      <tr><td><b>日常の精度訓練</b></td><td>このアプリのドリル</td><td>実測のエラーパターンに合わせてある。</td></tr>
+    </tbody></table></div></div>
+</section>
+
+<!-- ============ RECORD ============ -->
+<section class="view" id="view-record" data-view="record" hidden>
+  <div class="view-head">
+    <h1>記録・同期</h1>
+    <p class="muted">解答はこの端末に自動保存されます。ログインすると端末間で同期します（DLS と同じアカウント）。</p>
+  </div>
+  <div class="grid-2">
+    <div class="card"><h2 class="h">成績</h2><div id="statsBox"></div></div>
+    <div class="card" id="syncCard"><h2 class="h">端末間同期</h2><div id="syncBox"><p class="muted">同期ライブラリを読み込み中…</p></div></div>
+  </div>
+  <div class="card"><h2 class="h">分野別</h2><div id="catTable"></div></div>
+  <div class="card"><h2 class="h">データ</h2>
+    <div class="btn-row">
+      <button class="btn" type="button" id="exportBtn">記録を書き出す（JSON）</button>
+      <label class="btn"><input type="file" id="importFile" accept="application/json" hidden>記録を読み込む</label>
+      <button class="btn danger" type="button" id="resetBtn">記録をリセット</button>
+    </div>
+    <div class="confirm" id="resetConfirm" hidden>
+      <p><strong>すべての解答記録を消します。</strong>同期中なら他の端末からも消えます。</p>
+      <div class="btn-row"><button class="btn danger" type="button" id="resetYes">消す</button><button class="btn" type="button" id="resetNo">やめる</button></div>
+    </div>
+    <p class="muted sm" id="dataMsg"></p>
+  </div>
+  <p class="foot muted sm">v1.0.0 · 問題は自作。TOEIC は ETS の登録商標です。このアプリは ETS および IIBC と関係ありません。</p>
+</section>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
