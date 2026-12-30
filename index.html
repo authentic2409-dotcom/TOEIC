@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("toeic_theme"),z=localStorage.getItem("toeic_size");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(z==="s"||z==="l")d.setAttribute("data-size",z)}catch(e){}})();</script>
-<link rel="stylesheet" href="./styles.css?v=1.1.0">
+<link rel="stylesheet" href="./styles.css?v=1.2.0">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
@@ -43,37 +43,25 @@
 <section class="view" id="view-home" data-view="home">
   <div class="home-g"><div class="col">
   <div class="hero card">
-    <p class="kicker">現在地 → 目標</p>
-    <h1>630 から 990 へ。<br>今日やるのは、穴を1つ潰すこと。</h1>
-    <div class="gauge">
-      <div><span class="k">現在地（推定）</span><span class="v">630</span><span class="n">実測20問から推定・誤差±60〜80</span></div>
-      <div><span class="k">目標</span><span class="v">990</span><span class="n">L 495 ＋ R 495</span></div>
-      <div><span class="k">距離</span><span class="v">＋360</span><span class="n">Listening は未測定</span></div>
+    <p class="kicker">630 → 990</p>
+    <h1 id="homeLead">今日のメニュー</h1>
+    <div class="cta-row" style="margin-top:16px">
+      <button class="btn primary lg" type="button" id="homeStart">始める</button>
+      <button class="btn lg" type="button" id="homeNew" hidden>先に今日のメニューへ</button>
     </div>
-    <div class="cta-row">
-      <button class="btn primary lg" type="button" id="homeStart">今日のドリルを始める</button>
-      <button class="btn lg" type="button" id="homeNew" hidden>新しく始める</button>
-      <span class="hint" id="homeHint"></span>
-    </div>
+    <p class="hint" id="homeHint" style="margin-top:12px"></p>
+    <ul class="menu" id="menuList"></ul>
   </div>
   <div class="card" id="sesCard" hidden><h2 class="h">途中のドリル</h2><div id="sesList"></div></div>
   <div class="card"><h2 class="h">この7日間</h2><div id="weekBox"></div></div>
   </div><div class="col">
+    <div class="card"><h2 class="h">いまの実力</h2><div id="checkBox"></div></div>
     <div class="card">
       <h2 class="h">論点の消し込み</h2>
       <p class="muted">各問は「直近2回連続で正解」で消し込み。消し込んだ問題も、7日後・21日後・60日後に復習として戻ります。</p>
       <div class="meter"><i id="masterBar"></i></div>
       <p class="big-num"><span id="masterNum">0</span><small> / <span class="nItems"></span> 論点</small></p>
       <div class="chips" id="catChips"></div>
-    </div>
-    <div class="card">
-      <h2 class="h">次の一手</h2>
-      <ol class="steps">
-        <li><strong>公式テストを1回受ける</strong><span>Listening の実数が出るまで、配分はすべて仮説。</span></li>
-        <li><strong>上級文法の穴を埋める</strong><span>仮定法・時制の一致・倒置・語法・一致。範囲は有限。</span></li>
-        <li><strong>複数文書参照（DP・TP）</strong><span>どの文書とどの文書を掛け合わせたかを毎問書き出す。</span></li>
-        <li><strong>Part 2 の間接応答</strong><span>質問に直接答えない返事に慣れる。ドリルの「Part 2 応答（音声）」で。</span></li>
-      </ol>
     </div>
   </div></div>
 
@@ -102,16 +90,30 @@
 <section class="view" id="view-strategy" data-view="strategy" hidden>
   <div class="view-head">
     <h1>満点の戦略</h1>
-    <p class="muted">採点の仕組み → 現在地 → パート別の阻害要因 → Reading の時間配分。</p>
+    <p class="muted">毎日の進め方と、満点までの考え方。</p>
   </div>
   <div class="seg" id="stratSeg">
-    <button type="button" data-s="score" aria-pressed="true">採点の仕組み</button>
+    <button type="button" data-s="how" aria-pressed="true">毎日の進め方</button>
+    <button type="button" data-s="score" aria-pressed="false">採点の仕組み</button>
     <button type="button" data-s="diag" aria-pressed="false">現在地の診断</button>
     <button type="button" data-s="parts" aria-pressed="false">パート別</button>
     <button type="button" data-s="time" aria-pressed="false">時間配分</button>
   </div>
 
-  <div class="strat two" data-s="score">
+  <div class="strat two" data-s="how">
+    <div class="card"><h2 class="h">1日30分の順番</h2><ol class="steps">
+      <li><strong>復習（5分）</strong><span>間違えた問題はすぐ、正解した問題は翌日・7日後・21日後・60日後に戻ってくる。</span></li>
+      <li><strong>文法・語彙 10問（5分）</strong><span>1問20秒。超えたら勘で選んで次へ進み、解説で直す。</span></li>
+      <li><strong>リスニング（10分）</strong><span>Part 1〜4 のうち、解いた数が少なく正答率が低いパートが出る。</span></li>
+      <li><strong>長文 1文書（8分）</strong><span>Part 6 か Part 7。どの文が根拠かを指で示せるまで見直す。</span></li></ol></div>
+    <div class="card"><h2 class="h">リスニングは、解いた後の3分で伸びる</h2><ol class="steps">
+      <li><strong>台本を見ながら通して聞く</strong><span>聞き取れなかった場所を見つける。</span></li>
+      <li><strong>その行だけを押して聞く</strong><span>分かるまで繰り返す。速さは3段階。</span></li>
+      <li><strong>音声のすぐ後を追って声に出す</strong><span>3回。言える音は聞き取れるようになる。</span></li></ol></div>
+    <div class="card"><h2 class="h">4週間ごとに測る</h2><p>実力チェック（49問・約30分）を受け直し、パート別の正答率を比べます。伸びていないパートは、メニューに多く出ます。</p><p><strong>このアプリで足りないもの：</strong>本番のスコア、200問を2時間で解く持久力、本物の写真とプロの音声。この3つは、受験の1〜2か月前に公式問題集を1冊、時間を計って解いて確かめます。</p></div>
+  </div>
+
+  <div class="strat two" data-s="score" hidden>
     <div class="card"><h2 class="h">1問5点ではない</h2>
       <p>L&amp;R は配点が公表されていません。全200問の正答数（素点）を統計処理（等化）で L 5〜495・R 5〜495、合計10〜990点の5点刻みに換算します。「Part 7 は54問だから270点」という計算は成り立ちません。</p>
       <p><strong>誤答の減点はありません。</strong>分からない問題も必ずマークします。</p></div>
@@ -135,7 +137,7 @@
         <tr><td><b>文法・構造</b><br><span class="muted sm">Part 5 相当</span></td><td class="num">5/11</td><td><span class="pill bad">要再構築</span></td><td>上級文法が全滅。仮定法・時制の一致・倒置をすべて落とした。基本文法は機能している。</td></tr>
         <tr><td><b>読解・談話</b><br><span class="muted sm">Part 6・7 相当</span></td><td class="num">4/8</td><td><span class="pill warn">部分的</span></td><td>単一文書は読める。<b>複数文書参照（DP・TP）が弱い。</b>文書Aの条件を文書Bの事例に当てはめる処理で落ちる。</td></tr>
         <tr><td><b>処理速度</b></td><td class="num">目標内</td><td><span class="pill ok">機能</span></td><td>5問を4分で完了。本番ペースに遅れていない。</td></tr>
-        <tr><td><b>Listening</b></td><td class="num">—</td><td><span class="pill bad">未測定</span></td><td>一度も測っていない。満点の半分（495点）が不明。<b>最大の情報欠損。</b></td></tr>
+        <tr id="diagL"><td><b>Listening</b></td><td class="num">—</td><td><span class="pill bad">未測定</span></td><td>まだ測っていない。ホームの「実力チェック」で測れる。</td></tr>
       </tbody></table></div>
     <div class="card"><h2 class="h">診断から出る結論</h2>
       <p><strong>速度訓練は不要。精度訓練だけでよい。</strong>文法の穴は範囲が有限なので潰せます。</p>
@@ -209,7 +211,7 @@
     </div>
     <p class="muted sm" id="dataMsg"></p>
   </div></div>
-  <p class="foot muted sm">v1.1.0 · 問題は自作。Part 2 の音声は端末の読み上げ機能。TOEIC は ETS の登録商標です。このアプリは ETS および IIBC と関係ありません。</p>
+  <p class="foot muted sm">v1.2.0 · 問題・台本・絵は自作。音声は端末の読み上げ機能。TOEIC は ETS の登録商標です。このアプリは ETS および IIBC と関係ありません。</p>
 </section>
 
 </main>
@@ -217,8 +219,9 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
-<script src="./data.js?v=1.1.0"></script>
-<script src="./data2.js?v=1.1.0"></script>
-<script src="./app.js?v=1.1.0"></script>
+<script src="./data.js?v=1.2.0"></script>
+<script src="./data2.js?v=1.2.0"></script>
+<script src="./data3.js?v=1.2.0"></script>
+<script src="./app.js?v=1.2.0"></script>
 </body>
 </html>
