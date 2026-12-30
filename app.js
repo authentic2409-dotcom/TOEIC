@@ -1,4 +1,4 @@
-/* TOEIC 990 Mastery v1.4.1 */
+/* TOEIC 990 Mastery v1.4.2 */
 (()=>{'use strict';
 const D=window.TOEIC_DATA, ITEMS=D.items, BY=new Map(ITEMS.map(x=>[x.id,x]));
 const CATS=[
@@ -222,7 +222,7 @@ function renderResult(card,s){Q.res=true;fit(); // 同期が動いても、結�
  document.body.classList.remove('in-ses');top('結果');if(s.step){const d=today();S.menu=S.menu&&S.menu.d===d?S.menu:{d};S.menu[s.step]=1}if(s.test){testResult(card,s);Q.session=null;endSes(s.id);return}const nx=s.step?menu().next:null;const ok=s.log.filter(r=>r.ok).length,tot=s.log.length,by={};
  s.log.forEach(r=>{(by[r.cat]=by[r.cat]||{o:0,t:0});by[r.cat].t++;if(r.ok)by[r.cat].o++});const bad=s.log.map((r,i)=>[r,i]).filter(a=>!a[0].ok);
  card.innerHTML=`<div class="res"><div class="col"><section><p class="muted">${esc(s.title)}</p><p class="res-big">${ok}<small> / ${tot}</small></p></section>
- <div class="pb w">${Object.entries(by).map(([k,v])=>{const pc=Math.round(v.o/v.t*100);return `<div><span>${esc(CAT[k].n)}</span><i><em class="${pc<60?'lo':pc<85?'mi':''}" style="width:${pc}%"></em></i><b>${v.o}/${v.t}</b></div>`}).join('')}</div>
+ <div class="pb lb">${Object.entries(by).map(([k,v])=>{const pc=Math.round(v.o/v.t*100);return `<div><span>${esc(CAT[k].n)}</span><i><em class="${pc<60?'lo':pc<85?'mi':''}" style="width:${pc}%"></em></i><b>${v.o}/${v.t}</b></div>`}).join('')}</div>
  ${bad.length?'<p class="muted sm">間違えた問題は、正解するまで復習に出る。</p>':''}
  <div class="d-foot">${s.step?(nx?`<button class="btn primary" type="button" data-step="${nx.k}">次へ：${esc(nx.t)}</button>`:'<strong>今日のメニューは終わりました。</strong>'):'<button class="btn primary" type="button" data-act="again">次の問題へ</button>'}<button class="btn" type="button" data-act="home">ホームへ</button></div></div><section>${badList(s,bad)}${bad.length?`<button class="btn" type="button" data-act="wrongs" style="margin-top:14px">間違えた問題を解き直す</button>`:''}</section></div>`;
  Q.badIds=bad.map(b=>b[0].id);Q.session=null;endSes(s.id)}
