@@ -1,4 +1,4 @@
-/* TOEIC 990 Mastery v1.4.0 */
+/* TOEIC 990 Mastery v1.4.1 */
 (()=>{'use strict';
 const D=window.TOEIC_DATA, ITEMS=D.items, BY=new Map(ITEMS.map(x=>[x.id,x]));
 const CATS=[
@@ -10,6 +10,7 @@ const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const KEY='toeic990_v1', SB_URL='https://aehbotfddveisdpufksb.supabase.co', SB_KEY='sb_publishable_Ys364v3KM_Oc1loOo550uQ_QPrx2RB9', TABLE='toeic_device_progress';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const I={home:'<path d="M4 11.5 12 4.5l8 7V20h-5.500v-5h-5v5H4z"/>',drill:'<path d="M5 19.500l1-4L16.500 5l3 3L9 18.500z"/><path d="M14 7.500l3 3"/>',words:'<rect x="4" y="5.500" width="16" height="13" rx="3"/><path d="M8 15l2.200-6h.6L13 15M8.700 13.200h3.600M15.500 12h1.800M15.500 15h1.800"/>',strategy:'<circle cx="12" cy="12" r="8.500"/><path d="m15.500 8.500-2 5-5 2 2-5z"/>',record:'<path d="M5 19.500V13M12 19.500V5M19 19.500V9.500"/>',sun:'<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/>',moon:'<path d="M20 14.500A8.300 8.300 0 0 1 9.500 4 8.300 8.300 0 1 0 20 14.500z"/>',back:'<path d="M14.500 5 8 12l6.500 7"/>',chev:'<path d="m9.500 5.500 6 6.500-6 6.500"/>',down:'<path d="m5.500 9.500 6.500 6 6.500-6"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',o:'<circle cx="12" cy="12" r="7.500"/>',play:'<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>',snd:'<path d="M4.500 9.500v5H8l4.500 4v-13L8 9.500zM16 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>'};
+I.mute='<path d="M4.500 9.500v5H8l4.500 4v-13L8 9.500zM16 9.500l5 5M21 9.500l-5 5"/>';
 const ic=(n,w=2)=>`<svg class="i-${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 const wide=matchMedia('(min-width:1100px)');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -44,8 +45,12 @@ const VIEWS=['home','drill','words','strategy','record'],VT={home:'ホーム',dr
 const TITLE={record:'記録と設定'};let sub='',view='home';
 const isDark=()=>S.theme==='dark'||(S.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);
 const themeB=()=>`<button class="ib" id="themeBtn" type="button" data-act="theme" aria-label="ライト・ダークを切り替える">${ic(isDark()?'sun':'moon')}</button>`;
+/* 音声は、開くたびに必ずOFFから始める（人のいる場所で急に鳴らさない）。右上のスピーカーで切り替える */
+let snd=false;const sndIn=()=>ic(snd?'snd':'mute'),sndB=()=>TTS?`<button class="ib snd" type="button" data-act="snd" aria-pressed="${snd}" aria-label="音声" title="音声 ${snd?'ON':'OFF'}">${sndIn()}</button>`:'';
+function setSnd(on){snd=on;if(!on)hush();$$('[data-act=snd]').forEach(b=>{b.innerHTML=sndIn();b.setAttribute('aria-pressed',String(on));b.title='音声 '+(on?'ON':'OFF')});
+ if(view!=='drill'||Q.res)return;const s=Q.session,x=s&&BY.get(s.ids[s.i]);if(!s||CAT[x.cat].ls||x.cat==='wd')renderDrill()}
 /* 上の帯。ふだんは画面名、問題を解いているあいだは「閉じる・何問目・時間」だけにする */
-function top(t,back,extra=''){$('#top').className='top';$('#top').innerHTML=(back?`<a class="ib" href="${back}" aria-label="戻る">${ic('back')}</a>`:'')+`<h1>${esc(t)}</h1>${extra}${themeB()}<a class="ib" href="#record" aria-label="記録と同期"><span class="sync-dot" id="syncDot"></span>${ic('record')}</a>`;Sync.setDot()}
+function top(t,back,extra=''){$('#top').className='top';$('#top').innerHTML=(back?`<a class="ib" href="${back}" aria-label="戻る">${ic('back')}</a>`:'')+`<h1>${esc(t)}</h1>${extra}${sndB()}${themeB()}<a class="ib" href="#record" aria-label="記録と同期"><span class="sync-dot" id="syncDot"></span>${ic('record')}</a>`;Sync.setDot()}
 $('#nav').innerHTML=`<div class="brand"><img src="./icon.svg" alt="" width="40" height="40"><span>TOEIC 990<small>マスタリー</small></span></div>`+VIEWS.map(v=>`<a href="#${v}" data-view="${v}"><span class="pi">${ic(v)}</span>${VT[v]}</a>`).join('');
 function dock(h){$('#dock').hidden=!h;$('#dock').innerHTML=h?`<div>${h}</div>`:''}
 function show(h){let[v,b='']=String(h||'home').split('/');if(v==='roadmap'){v='strategy';b='plan'}if(!VIEWS.includes(v))v='home';const same=v===view&&b===sub;sub=b;view=v;
@@ -148,7 +153,7 @@ if(TTS){loadV();speechSynthesis.addEventListener?.('voiceschanged',loadV)}
 let run=0,keepU=[];function hush(){run++;if(TTS)speechSynthesis.cancel();$$('.ln.on').forEach(e=>e.classList.remove('on'));playing(false)}
 const playing=on=>$$('[data-act=say]').forEach(b=>{b.dataset.on=on?'1':'';b.innerHTML=ic(on?'close':'snd')+(on?'止める':(b.dataset.t||'もう一度'))});
 const RATE=()=>S.rate||1;
-function say(list,onLine){if(!TTS)return;hush();if(!VO.any.length)loadV();const id=run;keepU=[];speechSynthesis.resume();playing(true);
+function say(list,onLine){if(!TTS||!snd)return;hush();if(!VO.any.length)loadV();const id=run;keepU=[];speechSynthesis.resume();playing(true);
  list.forEach(([t,k='f1',i],n)=>{const u=new SpeechSynthesisUtterance(t),g=k[0],P=VO[g];let v=P.length?P[(+k[1]-1)%P.length]:VO.any[0];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';if(!P.length)u.pitch=g==='f'?1.18:.82;else if(P.length===1&&k[1]==='2')u.pitch=g==='f'?1.2:.85;u.rate=.95*RATE();
   u.onstart=()=>{if(id===run&&onLine)onLine(i)};u.onend=u.onerror=()=>{if(id===run&&n===list.length-1){playing(false);if(onLine)onLine(null)}};keepU.push(u);speechSynthesis.speak(u)})}
 const AU=pid=>D.audio&&D.audio[pid];
@@ -157,7 +162,7 @@ function lines(pid){const a=AU(pid);return a.lines.map(([w,t],i)=>[t,a.who[w],i]
 const plain=x=>x.ex.replace(/\*/g,'');
 function speak(s){const x=BY.get(s.ids[s.i]),ord=s.order[s.i];if(x.cat==='wd')return say(s.picked===null?[[x.q,'f1']]:[[x.q,'f1'],[plain(x),'m1']]);if(AU(x.passageId))return say(lines(x.passageId),mark);
  const o=x.cat==='p1'?['f1','f1']:s.i%2?['m1','f1']:['f1','m1'];say([...(x.cat==='p1'?[]:[[x.q,o[0]]]),...ord.map((k,i)=>['ABCD'[i]+'. '+x.opts[k],o[1]])])}
-function audioPanel(x,s,open){const a=AU(x.passageId);return `<div class="aud"><p class="muted sm">${x.cat==='p3'?`会話${Object.keys(a.who).length===3?'（3人）':''}`:'説明文'}${open?`：${esc(a.title)}`:''}</p><div class="aud-c">${s.test&&s.heard&&s.heard[x.passageId]?'<span class="muted sm">本番と同じく、流れるのは1回だけ</span>':`<button class="btn" type="button" data-act="say" data-t="音声を聞く">${ic('snd')}音声を聞く</button>`}${s.test?'':rateSeg()}</div>
+function audioPanel(x,s,open){const a=AU(x.passageId);return `<div class="aud"><p class="muted sm">${x.cat==='p3'?`会話${Object.keys(a.who).length===3?'（3人）':''}`:'説明文'}${open?`：${esc(a.title)}`:''}</p><div class="aud-c">${s.test&&(snd||s.heard&&s.heard[x.passageId])?'<span class="muted sm">本番と同じく、流れるのは1回だけ</span>':`<button class="btn" type="button" data-act="say" data-t="音声を聞く">${ic('snd')}${snd?'音声を聞く':'音声をONにして聞く'}</button>`}${s.test||!snd?'':rateSeg()}</div>
  ${a.g?`<div class="gr"><h4>${esc(a.g[0])}</h4><table>${a.g[1].map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table></div>`:''}
  ${open?`<div class="scr"><p class="muted sm">行を押すと、その文だけ流れる。</p>${a.lines.map(([w,t,ja],i)=>`<button type="button" class="ln" data-ln="${i}"><b>${Object.keys(a.who).length>1?({W:'女性',M:'男性',A:'アマラ'})[w]||w:''}</b><span>${esc(t)}<small>${esc(ja)}</small></span></button>`).join('')}${HOW}</div>`:s.test?'':'<p class="muted sm">先に設問を読んでから聞く。台本は、全問に答えると開く。</p>'}</div>`}
 const HOW='<div class="how"><strong>解いたあとの練習</strong><ol><li>台本を見ながら、もう一度通して聞く</li><li>聞き取れなかった行だけを、分かるまで押して聞く</li><li>音声のすぐ後を追って、3回声に出す</li></ol></div>';
@@ -177,7 +182,7 @@ function landing(){const {st}=stats(),ss=sessions(),W=Q.mode==='wrong';
  return `<div class="col">${ss.length?`<section><h2 class="h">途中のドリル</h2>${ss.map(sesRow).join('')}</section>`:''}
  <section class="col s"><div class="seg" id="modeSeg" role="group" aria-label="出題のしかた">${[['smart','おすすめ10問'],['all','全問'],['wrong','間違えた問題']].map(([k,t])=>`<button type="button" data-mode="${k}" aria-pressed="${k===Q.mode}">${t}</button>`).join('')}</div><p class="muted sm">${MH[Q.mode]}</p></section>
  <div class="dr-g"><section><h2 class="h">Reading</h2><div class="list">${row('all','<b>おまかせ</b>文法と長文',ITEMS.filter(x=>!CAT[x.cat].ls&&x.cat!=='wd'))}${row('p5','<b>Part 5</b>短文穴埋め',ITEMS.filter(x=>CAT[x.cat].p5))}${nm('p6')}${nm('p7s')}${nm('p7')}</div></section>
- <section><h2 class="h">Listening<small>音が出る</small></h2><div class="list">${['p1','p2','p3','p4'].map(k=>nm(k)).join('')}</div></section>
+ <section><h2 class="h">Listening<small>${TTS?(snd?'音声ON':'音声OFF'):''}</small></h2><div class="list">${['p1','p2','p3','p4'].map(k=>nm(k)).join('')}</div></section>
  <section><h2 class="h">Part 5 の論点別</h2><div class="list">${CATS.filter(x=>x.p5).map(x=>row(x.k,x.n,c(x.k))).join('')}</div></section>
  <section><h2 class="h">実力を測る</h2><div class="list"><button class="li" type="button" data-act="check"><span class="t">実力チェック<small>全パート52問・約30分</small></span><span></span>${ic('chev')}</button><button class="li" type="button" data-act="mock"><span class="t">ハーフ模試<small>100問・約1時間。Reading は本番と同じ速さ</small></span><span></span>${ic('chev')}</button></div></section></div></div>`}
 const fit=()=>{const b=$('.qs.tx .d-body');b&&!wide.matches?document.documentElement.style.setProperty('--sh',b.offsetHeight+'px'):document.documentElement.style.removeProperty('--sh')};
@@ -186,24 +191,24 @@ function renderDrill(){Q.res=false;const card=$('#drillCard');clearInterval(Q.ti
  if(!s){fit();if(view==='drill')top(VT.drill);card.innerHTML=landing();return}
  if(s.i>=s.ids.length)return renderResult(card,s);
  const id=s.ids[s.i],x=BY.get(id),ord=s.order[s.i],c=CAT[x.cat],done=s.picked!==null,p2=x.cat==='p2'||x.cat==='p1',wd=x.cat==='wd',au=AU(x.passageId),lastQ=!s.ids[s.i+1]||BY.get(s.ids[s.i+1]).passageId!==x.passageId,LT='ABCD',tx=x.passageId&&!au;
- $('#top').className='top ses';$('#top').innerHTML=`<button class="ib" type="button" data-act="quit" aria-label="中断して保存">${ic('close')}</button><h1>${esc(s.title)}</h1>${c.p5&&!done&&!s.mock?'<span class="timer" id="timer">0 / 20秒</span>':''}${s.mock&&!c.ls?`<span class="timer" id="rem">残り ${mmss(s.rem)}</span>`:''}<span class="cnt">${s.i+1}<small> / ${s.ids.length}</small></span><i class="tp"><em style="width:${(s.i+(done?1:0))/s.ids.length*100}%"></em></i>`;
+ $('#top').className='top ses';$('#top').innerHTML=`<button class="ib" type="button" data-act="quit" aria-label="中断して保存">${ic('close')}</button><h1>${esc(s.title)}</h1>${c.p5&&!done&&!s.mock?'<span class="timer" id="timer">0 / 20秒</span>':''}${s.mock&&!c.ls?`<span class="timer" id="rem">残り ${mmss(s.rem)}</span>`:''}${c.ls||wd?sndB():''}<span class="cnt">${s.i+1}<small> / ${s.ids.length}</small></span><i class="tp"><em style="width:${(s.i+(done?1:0))/s.ids.length*100}%"></em></i>`;
  const tags=`<p class="d-tags"><span>${esc(c.p5?'Part 5・'+c.n:c.n)}</span>${wd?`<span>${esc(x.topic)}</span>`:''}</p>`;
  const q=esc(x.q),fillQ=done?q.replace('___',`<b class="bk in">${esc(x.opts[x.answer])}</b>`):q.replace(/___/g,'<span class="blank" aria-label="空所"></span>');
  let h=`<div class="qs ${x.passageId?'has-psg':''} ${tx?'tx':''} ${tx&&Q.fold?'fold':''} ${done?'done':''}">`;
  if(x.passageId)h+=`<div class="d-psg ${au&&done&&lastQ?'open':''}">${au?audioPanel(x,s,done&&lastQ):passageHtml(x.passageId,s)}</div>`;
  h+=`<div class="d-body">${tx?`<button class="grab" type="button" data-act="fold" aria-expanded="${!Q.fold}"><i></i><span>${Q.fold?'設問を開く':'本文を広く見る'}</span>${ic('down')}</button>`:''}${tags}`;
  if(x.svg)h+=`<div class="p1">${x.svg}</div>`;
- h+=p2&&!done?`<div class="hear"><div class="aud-c">${s.test&&s.heard&&s.heard[id]?'<span class="muted sm">本番と同じく、流れるのは1回だけ</span>':`<button class="btn" type="button" data-act="say">${ic('snd')}もう一度</button>`}${s.test?'':rateSeg()}</div><p class="muted sm">${TTS?(x.cat==='p1'?'絵に合う英文を、流れる4つから選ぶ。':'質問と3つの応答が流れる。')+(s.test?'':'まず1回で選ぶ。'):'この端末では音声を出せません。英文を読んで選びます。'}</p>${TTS||x.cat==='p1'?'':`<p class="qtxt" lang="en">${q}</p>`}</div>`:x.cat==='p1'?'':wd?`<div class="wd"><p class="w"><strong lang="en">${q}</strong><span>${esc(x.pos)}</span>${TTS?`<button class="ib" type="button" data-sayw="${id}" aria-label="聞く">${ic('snd')}</button>`:''}</p><p class="ex" lang="en">${exH(x)}</p>${done?`<p class="tr">${esc(x.tr)}</p>`:''}</div>`:`<p class="qtxt" ${/[ぁ-ん]/.test(x.q)?'':'lang="en"'}>${fillQ}</p>`;
+ h+=p2&&!done?`<div class="hear"><div class="aud-c">${s.test&&(snd||s.heard&&s.heard[id])?'<span class="muted sm">本番と同じく、流れるのは1回だけ</span>':`<button class="btn" type="button" data-act="say">${ic('snd')}${snd?'もう一度':'音声をONにして聞く'}</button>`}${s.test||!snd?'':rateSeg()}</div><p class="muted sm">${TTS?(x.cat==='p1'?'絵に合う英文を、流れる4つから選ぶ。':'質問と3つの応答が流れる。')+(s.test?'':'まず1回で選ぶ。'):'この端末では音声を出せません。英文を読んで選びます。'}</p>${TTS||x.cat==='p1'?'':`<p class="qtxt" lang="en">${q}</p>`}</div>`:x.cat==='p1'?'':wd?`<div class="wd"><p class="w"><strong lang="en">${q}</strong><span>${esc(x.pos)}</span>${TTS?`<button class="ib" type="button" data-sayw="${id}" aria-label="聞く">${ic('snd')}</button>`:''}</p><p class="ex" lang="en">${exH(x)}</p>${done?`<p class="tr">${esc(x.tr)}</p>`:''}</div>`:`<p class="qtxt" ${/[ぁ-ん]/.test(x.q)?'':'lang="en"'}>${fillQ}</p>`;
  h+=`<div class="opts ${p2&&!done&&TTS?'abc n'+x.opts.length:''} ${wd?'ja':''}" role="group" aria-label="選択肢">`+ord.map((oi,pos)=>{let cl='opt';if(done){if(oi===x.answer)cl+=' right';else if(pos===s.picked)cl+=' wrong';else cl+=' dim'}
   return `<button type="button" class="${cl}" data-pos="${pos}" ${done?'disabled':''}><span class="l">${done&&oi===x.answer?ic('o',3.4):done&&pos===s.picked?ic('close',3.4):LT[pos]}</span><span ${wd?'':'lang="en"'}>${p2&&!done&&TTS?'':esc(x.opts[oi])}</span></button>`}).join('')+`</div>`;
  if(done){const ok=ord[s.picked]===x.answer,ap=LT[ord.indexOf(x.answer)];
   h+=`<div class="exp ${ok?'y':'n'}" role="status"><p class="v">${ic(ok?'o':'close',3)}${ok?'正解':`不正解<small>正解は ${ap}</small>`}</p>${wd?`<p class="ph"><b lang="en">${q}</b> ${esc(x.exp)}</p>`:`<p class="ph">${esc(x.topic)}</p><p>${enH(x.exp)}</p>`}</div>`;
-  h+=`<div class="d-foot">${p2&&TTS?`<button class="btn" type="button" data-act="say">${ic('snd')}もう一度</button>`:''}<button class="btn primary" type="button" data-act="next" id="nextBtn">${s.i+1>=s.ids.length?'結果を見る':'次の問題'}</button></div><p class="kbd">Enter で次へ</p>`}
+  h+=`<div class="d-foot">${p2&&TTS?`<button class="btn" type="button" data-act="say">${ic('snd')}${snd?'もう一度':'ONにして聞く'}</button>`:''}<button class="btn primary" type="button" data-act="next" id="nextBtn">${s.i+1>=s.ids.length?'結果を見る':'次の問題'}</button></div><p class="kbd">Enter で次へ</p>`}
  else h+=`<p class="kbd">1〜${x.opts.length} で選択</p>`;
  h+=`</div>${x.passageId?'':`<aside class="d-side"><h2 class="h">この回の問題</h2><div class="qmap">${s.ids.map((_,i)=>`<span class="${s.log[i]?(s.test?'a':s.log[i].ok?'y':'n'):''} ${i===s.i?'cu':''}">${i+1}</span>`).join('')}</div></aside>`}`;
  card.innerHTML=h+'</div>';fit();
  if(done&&tx&&!wide.matches){const b=$('.d-body');b.scrollTop=$('.exp').offsetTop-54}
- if(!done){s.qt0=Date.now();const key=au?x.passageId:p2||wd?id:null;if(key&&s.said!==key){s.said=key;speak(s);(s.heard=s.heard||{})[key]=1}if(s.mock&&!c.ls){let t0=Date.now();Q.timer=setInterval(()=>{const n=Date.now(),d=(n-t0)/1000;t0=n;s.rem=Math.max(0,s.rem-Math.min(d,5));const e=$('#rem');if(e){e.textContent='残り '+mmss(s.rem);e.classList.toggle('over',s.rem<300)}if(s.rem<=0){clearInterval(Q.timer);s.out=s.ids.slice(s.i);s.i=s.ids.length;renderDrill();note('時間切れです。残りは不正解として数えます')}},500)}else if(c.p5){const t=$('#timer');Q.timer=setInterval(()=>{const sec=Math.floor((Date.now()-s.qt0)/1000);if(t){t.textContent=`${sec} / 20秒`;t.classList.toggle('over',sec>20)}},500)}}
+ if(!done){s.qt0=Date.now();const key=au?x.passageId:p2||wd?id:null;if(snd&&key&&s.said!==key){s.said=key;speak(s);(s.heard=s.heard||{})[key]=1}if(s.mock&&!c.ls){let t0=Date.now();Q.timer=setInterval(()=>{const n=Date.now(),d=(n-t0)/1000;t0=n;s.rem=Math.max(0,s.rem-Math.min(d,5));const e=$('#rem');if(e){e.textContent='残り '+mmss(s.rem);e.classList.toggle('over',s.rem<300)}if(s.rem<=0){clearInterval(Q.timer);s.out=s.ids.slice(s.i);s.i=s.ids.length;renderDrill();note('時間切れです。残りは不正解として数えます')}},500)}else if(c.p5){const t=$('#timer');Q.timer=setInterval(()=>{const sec=Math.floor((Date.now()-s.qt0)/1000);if(t){t.textContent=`${sec} / 20秒`;t.classList.toggle('over',sec>20)}},500)}}
  else $('#nextBtn')?.focus({preventScroll:true});
  if(TTS&&speechSynthesis.speaking)playing(true)}
 function answer(pos){const s=Q.session;if(!s||s.picked!==null)return;const x=BY.get(s.ids[s.i]),ok=s.order[s.i][pos]===x.answer;
@@ -227,6 +232,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  if(b.dataset.drop){if(b.dataset.sure){endSes(b.dataset.drop);refresh();return}const o=b.innerHTML;b.dataset.sure=1;b.textContent=b.id?'もう一度押すと、続きを消す':'消す';b.classList.add('sure');setTimeout(()=>{if(document.contains(b)&&b.dataset.sure){delete b.dataset.sure;b.innerHTML=o}b.classList.remove('sure')},3500);return}
  if(b.dataset.gocat){Q.cat=b.dataset.gocat;if(view!=='drill')Q.mode='smart';return startSession()}
  if(b.dataset.topic)return begin({title:'単語・'+TOP[+b.dataset.topic],cat:'wd',ids:pickTopic(TOP[+b.dataset.topic])});
+ if((b.dataset.sayw||b.dataset.ln)&&!snd)return note('音声はOFF。右上のスピーカーでONにできます');
  if(b.dataset.sayw){const x=BY.get(b.dataset.sayw);return say(Q.session&&Q.session.picked===null?[[x.q,'f1']]:[[x.q,'f1'],[plain(x),'m1']])}
  if(b.classList.contains('opt')&&!b.disabled)return answer(+b.dataset.pos);
  const act=b.dataset.act;
@@ -238,7 +244,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  if(b.dataset.step)return startStep(b.dataset.step);
  if(act==='check')return startCheck();
  if(act==='mock')return startMock();
- if(act==='say'){if(b.dataset.on)return hush();const s=Q.session,x=BY.get(s.ids[s.i]);(s.heard=s.heard||{})[AU(x.passageId)?x.passageId:x.id]=1;speak(s);if(s.test)renderDrill();return}
+ if(act==='snd'){setSnd(!snd);return note(snd?'音声ON':'音声OFF')}
+ if(act==='say'){if(b.dataset.on)return hush();if(!snd){const n=run;setSnd(true);if(run!==n)return}const s=Q.session,x=BY.get(s.ids[s.i]);(s.heard=s.heard||{})[AU(x.passageId)?x.passageId:x.id]=1;speak(s);if(s.test)renderDrill();return}
  if(b.dataset.ln){const pid=BY.get(Q.session.ids[Q.session.i]).passageId,i=+b.dataset.ln;return say([lines(pid)[i]],mark)}
  if(b.dataset.rate){S.rate=+b.dataset.rate;save(false);$$('[data-rate]').forEach(e=>e.setAttribute('aria-pressed',String(e===b)));if(TTS&&speechSynthesis.speaking)speak(Q.session);return}
  if(act==='next')return next();
