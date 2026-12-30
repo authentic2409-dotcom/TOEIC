@@ -5,99 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TOEIC 990 マスタリー</title>
 <meta name="description" content="TOEIC L&R 990点を狙うための設計図と、全パートのドリル・単語・ハーフ模試。進捗は端末に保存し、ログインすると端末間で同期。">
-<meta name="theme-color" content="#0f1417" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1315" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f5f6" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("toeic_theme"),z=localStorage.getItem("toeic_size");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(z==="s"||z==="l")d.setAttribute("data-size",z)}catch(e){}})();</script>
-<link rel="stylesheet" href="./styles.css?v=1.3.0">
+<link rel="stylesheet" href="./styles.css?v=1.4.0">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
-<header class="top">
-  <div class="top-in">
-    <div class="brand"><img src="./icon.svg" alt="" width="32" height="32"><div><strong>TOEIC 990 マスタリー</strong><small>L&amp;R 満点への設計図と弱点ドリル</small></div></div>
-    <div class="top-actions">
-      <span class="sync-dot" id="syncDot" title="同期状態" aria-live="polite">端末内</span>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="表示テーマを切り替える">◐</button>
-    </div>
-  </div>
-</header>
+<div id="app">
+<header class="top" id="top"></header>
+<nav class="nav" id="nav" aria-label="メニュー"></nav>
+<main id="main" tabindex="-1">
 
-<div class="shell">
-<nav class="nav" id="nav" aria-label="メニュー">
-  <a href="#home" data-view="home"><span class="ni">⌂</span><span>ホーム</span></a>
-  <a href="#drill" data-view="drill"><span class="ni">✎</span><span>ドリル</span></a>
-  <a href="#strategy" data-view="strategy"><span class="ni">◎</span><span>戦略</span></a>
-  <a href="#roadmap" data-view="roadmap"><span class="ni">⇢</span><span>計画</span></a>
-  <a href="#record" data-view="record"><span class="ni">☰</span><span>記録・同期</span></a>
-</nav>
-
-<main id="main">
-
-<!-- ============ HOME ============ -->
 <section class="view" id="view-home" data-view="home">
-  <div class="home-g"><div class="col">
-  <div class="hero card">
-    <p class="kicker">630 → 990</p>
-    <h1 id="homeLead">今日のメニュー</h1>
-    <div class="cta-row" style="margin-top:16px">
-      <button class="btn primary lg" type="button" id="homeStart">始める</button>
-      <button class="btn lg" type="button" id="homeNew" hidden>先に今日のメニューへ</button>
+  <div class="home">
+  <div class="col">
+    <div class="now">
+      <p class="until" id="homeLead"></p>
+      <button class="go" type="button" id="homeStart"></button>
+      <button class="lk" type="button" id="homeNew" hidden>先に今日のメニューから始める</button>
+      <button class="lk" type="button" id="homeDrop" hidden>この続きはやめて、記録だけ残す</button>
     </div>
-    <p class="hint" id="homeHint" style="margin-top:12px"></p>
-    <ul class="menu" id="menuList"></ul>
+    <section><h2 class="h">今日のメニュー</h2><ul class="plan" id="menuList"></ul></section>
+    <section id="sesCard" hidden><h2 class="h">ほかの途中のドリル</h2><div id="sesList"></div></section>
   </div>
-  <div class="card" id="sesCard" hidden><h2 class="h">途中のドリル</h2><div id="sesList"></div></div>
-  <div class="card"><h2 class="h">この7日間</h2><div id="weekBox"></div></div>
-  </div><div class="col">
-    <div class="card"><h2 class="h">いまの実力</h2><div id="checkBox"></div></div>
-    <div class="card">
-      <h2 class="h">論点の消し込み</h2>
-      <p class="muted">各問は「直近2回連続で正解」で消し込み。消し込んだ問題も、7日後・21日後・60日後に復習として戻ります。</p>
-      <div class="meter"><i id="masterBar"></i></div>
-      <p class="big-num"><span id="masterNum">0</span><small> / <span class="nItems"></span> 論点</small></p>
-      <div class="chips" id="catChips"></div>
-    </div>
-  </div></div>
-
-  <div class="card note">
-    <h2 class="h">先に言っておく前提</h2>
-    <p>ビジネスで英語を使う要件の多くは 860 前後で満たせます。990 は 860 より数百時間多く必要で、その時間は他の準備に回せません。<strong>満点を取ると決めた場合の設計図</strong>として使ってください。</p>
+  <div class="col">
+    <section class="card"><h2 class="h">いまの実力</h2><div id="checkBox"></div></section>
+    <section class="card"><h2 class="h">仕上がり</h2><div id="masterBox"></div></section>
+    <section class="card"><h2 class="h">この7日間</h2><div id="weekBox"></div></section>
+  </div>
   </div>
 </section>
 
-<!-- ============ DRILL ============ -->
 <section class="view" id="view-drill" data-view="drill" hidden>
-  <div class="view-head">
-    <h1>弱点特化ドリル</h1>
-    <p class="muted"><span class="nItems"></span>問と単語406語。すべて自作（公式教材の複製ではありません）。選択肢は毎回並べ替えます。キーボードは 1〜4 で選択、Enter で次へ。</p>
-  </div>
-  <div class="seg" id="modeSeg" role="tablist" aria-label="出題範囲">
-    <button type="button" data-mode="smart" aria-pressed="true">おすすめ10問</button>
-    <button type="button" data-mode="all" aria-pressed="false">範囲の全問</button>
-    <button type="button" data-mode="wrong" aria-pressed="false">誤答のみ</button>
-  </div>
-  <div class="seg seg-wrap" id="catSeg" aria-label="分野"></div>
-  <div class="card drill" id="drillCard"></div>
+  <div id="drillCard"></div>
 </section>
 
-<!-- ============ STRATEGY ============ -->
+<section class="view" id="view-words" data-view="words" hidden>
+  <div id="wordBox"></div>
+</section>
+
 <section class="view" id="view-strategy" data-view="strategy" hidden>
-  <div class="view-head">
-    <h1>満点の戦略</h1>
-    <p class="muted">毎日の進め方と、満点までの考え方。</p>
-  </div>
-  <div class="seg" id="stratSeg">
-    <button type="button" data-s="how" aria-pressed="true">毎日の進め方</button>
-    <button type="button" data-s="score" aria-pressed="false">採点の仕組み</button>
-    <button type="button" data-s="diag" aria-pressed="false">現在地の診断</button>
+  <div class="seg" id="stratSeg" aria-label="作戦の項目">
+    <button type="button" data-s="how" aria-pressed="true">進め方</button>
     <button type="button" data-s="parts" aria-pressed="false">パート別</button>
     <button type="button" data-s="time" aria-pressed="false">時間配分</button>
+    <button type="button" data-s="plan" aria-pressed="false">12か月</button>
+    <button type="button" data-s="score" aria-pressed="false">採点</button>
+    <button type="button" data-s="diag" aria-pressed="false">診断</button>
   </div>
 
   <div class="strat two" data-s="how">
@@ -161,15 +122,10 @@
     <div class="card"><p><strong>Part 5 で20秒を超えたら飛ばす。</strong>満点帯で多い失点は、Part 5 の難問1問に90秒使い、Part 7 の最後の数問を勘で塗って終わる形です。難問に加点はありません。</p>
       <p class="muted">ドリルの Part 5 系の問題には20秒の目安タイマーを表示します。</p></div>
   </div>
-</section>
 
-<!-- ============ ROADMAP ============ -->
-<section class="view" id="view-roadmap" data-view="roadmap" hidden>
-  <div class="view-head">
-    <h1>12ヶ月の計画</h1>
-    <p class="muted">630 から 990 は1年では届かない前提で、「1年で 860、そこで満点を追うか判断する」設計です。期間・時間は一般的な目安で、個人の学習効率は測っていません。</p>
-  </div>
-  <div class="road-g"><ol class="timeline" id="timeline"></ol><div class="col">
+  <div class="strat" data-s="plan" hidden>
+    <p class="lead">630 から 990 は1年では届かない前提。<b>1年で 860、そこで満点を追うか判断する。</b></p>
+    <div class="road-g"><ol class="timeline" id="timeline"></ol><div class="col">
   <div class="card note">
     <h2 class="h">この計画の穴</h2>
     <ul class="plain">
@@ -178,6 +134,7 @@
       <li><strong>満点に必要な語彙量（約1万語）は通説で、公式の裏付けはない。</strong></li>
     </ul>
   </div>
+  <div class="card"><h2 class="h">990 を追うかどうか</h2><p>ビジネスで英語を使う要件の多くは 860 前後で満たせます。990 は 860 より数百時間多く必要で、その時間は他の準備に回せません。<strong>満点を取ると決めた場合の設計図</strong>として使ってください。</p></div>
   <div class="card"><h2 class="h">教材の優先順位</h2>
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>用途</th><th>教材</th><th>理由</th></tr></thead><tbody>
       <tr><td><b>現在地の測定</b></td><td>公式 TOEIC L&amp;R 公開テスト</td><td>模試の推定値では ±80 の幅が消えない。実数が要る。受験料は公式サイトで確認。</td></tr>
@@ -186,46 +143,43 @@
       <tr><td><b>日常の精度訓練</b></td><td>このアプリのドリル</td><td>実測のエラーパターンに合わせてある。</td></tr>
     </tbody></table></div></div>
   </div></div>
+  </div>
 </section>
 
-<!-- ============ RECORD ============ -->
 <section class="view" id="view-record" data-view="record" hidden>
-  <div class="view-head">
-    <h1>記録・同期</h1>
-    <p class="muted">解答はこの端末に自動保存されます。ログインすると端末間で同期します（DLS と同じアカウント）。</p>
-  </div>
   <div class="grid-2">
     <div class="card"><h2 class="h">成績</h2><div id="statsBox"></div></div>
     <div class="card" id="syncCard"><h2 class="h">端末間同期</h2><div id="syncBox"><p class="muted">同期ライブラリを読み込み中…</p></div></div>
+    <div class="card"><h2 class="h">分野別</h2><div id="catTable"></div></div>
+    <div class="col">
+    <div class="card"><h2 class="h">表示</h2><p class="muted sm">文字の大きさ</p><div class="seg" id="sizeSeg" aria-label="文字の大きさ"><button type="button" data-size="s">小さい</button><button type="button" data-size="m">標準</button><button type="button" data-size="l">大きい</button></div><p class="muted sm" style="margin-top:16px">明るさ</p><div class="seg" id="themeSeg" aria-label="明るさ"><button type="button" data-theme="system">端末に合わせる</button><button type="button" data-theme="light">ライト</button><button type="button" data-theme="dark">ダーク</button></div></div>
+    <div class="card"><h2 class="h">データ</h2>
+      <div class="btn-row">
+        <button class="btn" type="button" id="exportBtn">書き出す（JSON）</button>
+        <label class="btn"><input type="file" id="importFile" accept="application/json" hidden>読み込む</label>
+        <button class="btn danger" type="button" id="resetBtn">リセット</button>
+      </div>
+      <div class="confirm" id="resetConfirm" hidden>
+        <p><strong>すべての解答記録を消します。</strong>同期中なら他の端末からも消えます。</p>
+        <div class="btn-row"><button class="btn danger" type="button" id="resetYes">消す</button><button class="btn" type="button" id="resetNo">やめる</button></div>
+      </div>
+      <p class="muted sm" id="dataMsg"></p>
+    </div></div>
   </div>
-  <div class="card"><h2 class="h">分野別</h2><div id="catTable"></div></div>
-  <div class="grid-2"><div class="card"><h2 class="h">表示</h2><p class="muted sm">文字の大きさ</p><div class="seg" id="sizeSeg" aria-label="文字の大きさ"><button type="button" data-size="s">小さい</button><button type="button" data-size="m">標準</button><button type="button" data-size="l">大きい</button></div><p class="muted sm" style="margin-top:14px">明るさ</p><div class="seg" id="themeSeg" aria-label="明るさ"><button type="button" data-theme="system">端末に合わせる</button><button type="button" data-theme="light">ライト</button><button type="button" data-theme="dark">ダーク</button></div></div>
-  <div class="card"><h2 class="h">データ</h2>
-    <div class="btn-row">
-      <button class="btn" type="button" id="exportBtn">記録を書き出す（JSON）</button>
-      <label class="btn"><input type="file" id="importFile" accept="application/json" hidden>記録を読み込む</label>
-      <button class="btn danger" type="button" id="resetBtn">記録をリセット</button>
-    </div>
-    <div class="confirm" id="resetConfirm" hidden>
-      <p><strong>すべての解答記録を消します。</strong>同期中なら他の端末からも消えます。</p>
-      <div class="btn-row"><button class="btn danger" type="button" id="resetYes">消す</button><button class="btn" type="button" id="resetNo">やめる</button></div>
-    </div>
-    <p class="muted sm" id="dataMsg"></p>
-  </div></div>
-  <p class="foot muted sm">v1.3.0 · 問題・台本・絵は自作。音声は端末の読み上げ機能。TOEIC は ETS の登録商標です。このアプリは ETS および IIBC と関係ありません。</p>
+  <p class="foot muted sm">v1.4.0 · 問題・台本・絵は自作。音声は端末の読み上げ機能。TOEIC は ETS の登録商標です。このアプリは ETS および IIBC と関係ありません。</p>
 </section>
 
 </main>
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </div>
-
+<div class="dock" id="dock" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
-<script src="./data.js?v=1.3.0"></script>
-<script src="./data2.js?v=1.3.0"></script>
-<script src="./data3.js?v=1.3.0"></script>
-<script src="./data4.js?v=1.3.0"></script>
-<script src="./data5.js?v=1.3.0"></script>
-<script src="./words.js?v=1.3.0"></script>
-<script src="./app.js?v=1.3.0"></script>
+<script src="./data.js?v=1.4.0"></script>
+<script src="./data2.js?v=1.4.0"></script>
+<script src="./data3.js?v=1.4.0"></script>
+<script src="./data4.js?v=1.4.0"></script>
+<script src="./data5.js?v=1.4.0"></script>
+<script src="./words.js?v=1.4.0"></script>
+<script src="./app.js?v=1.4.0"></script>
 </body>
 </html>
