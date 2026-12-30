@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css">
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("toeic_theme"),z=localStorage.getItem("toeic_size");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(z==="s"||z==="l")d.setAttribute("data-size",z)}catch(e){}})();</script>
+<link rel="stylesheet" href="./styles.css?v=1.1.0">
 </head>
 <body>
 <a class="skip" href="#main">本文へ</a>
@@ -40,6 +41,7 @@
 
 <!-- ============ HOME ============ -->
 <section class="view" id="view-home" data-view="home">
+  <div class="home-g"><div class="col">
   <div class="hero card">
     <p class="kicker">現在地 → 目標</p>
     <h1>630 から 990 へ。<br>今日やるのは、穴を1つ潰すこと。</h1>
@@ -50,16 +52,18 @@
     </div>
     <div class="cta-row">
       <button class="btn primary lg" type="button" id="homeStart">今日のドリルを始める</button>
-      <span class="hint" id="homeHint">未消化の論点から10問を出します</span>
+      <button class="btn lg" type="button" id="homeNew" hidden>新しく始める</button>
+      <span class="hint" id="homeHint"></span>
     </div>
   </div>
-
-  <div class="grid-2">
+  <div class="card" id="sesCard" hidden><h2 class="h">途中のドリル</h2><div id="sesList"></div></div>
+  <div class="card"><h2 class="h">この7日間</h2><div id="weekBox"></div></div>
+  </div><div class="col">
     <div class="card">
       <h2 class="h">論点の消し込み</h2>
-      <p class="muted">各問は「直近2回連続で正解」で消し込み。全論点を消し込むまで出題を続けます。</p>
+      <p class="muted">各問は「直近2回連続で正解」で消し込み。消し込んだ問題も、7日後・21日後・60日後に復習として戻ります。</p>
       <div class="meter"><i id="masterBar"></i></div>
-      <p class="big-num"><span id="masterNum">0</span><small> / 30 論点</small></p>
+      <p class="big-num"><span id="masterNum">0</span><small> / <span class="nItems"></span> 論点</small></p>
       <div class="chips" id="catChips"></div>
     </div>
     <div class="card">
@@ -68,9 +72,10 @@
         <li><strong>公式テストを1回受ける</strong><span>Listening の実数が出るまで、配分はすべて仮説。</span></li>
         <li><strong>上級文法の穴を埋める</strong><span>仮定法・時制の一致・倒置・語法・一致。範囲は有限。</span></li>
         <li><strong>複数文書参照（DP・TP）</strong><span>どの文書とどの文書を掛け合わせたかを毎問書き出す。</span></li>
+        <li><strong>Part 2 の間接応答</strong><span>質問に直接答えない返事に慣れる。ドリルの「Part 2 応答（音声）」で。</span></li>
       </ol>
     </div>
-  </div>
+  </div></div>
 
   <div class="card note">
     <h2 class="h">先に言っておく前提</h2>
@@ -82,11 +87,11 @@
 <section class="view" id="view-drill" data-view="drill" hidden>
   <div class="view-head">
     <h1>弱点特化ドリル</h1>
-    <p class="muted">30問・自作問題（公式教材の複製ではありません）。選択肢は毎回並べ替えます。キーボードは 1〜4 で選択、Enter で次へ。</p>
+    <p class="muted"><span class="nItems"></span>問・自作問題（公式教材の複製ではありません）。選択肢は毎回並べ替えます。キーボードは 1〜4 で選択、Enter で次へ。</p>
   </div>
   <div class="seg" id="modeSeg" role="tablist" aria-label="出題範囲">
     <button type="button" data-mode="smart" aria-pressed="true">おすすめ10問</button>
-    <button type="button" data-mode="all" aria-pressed="false">全30問</button>
+    <button type="button" data-mode="all" aria-pressed="false">範囲の全問</button>
     <button type="button" data-mode="wrong" aria-pressed="false">誤答のみ</button>
   </div>
   <div class="seg seg-wrap" id="catSeg" aria-label="分野"></div>
@@ -106,7 +111,7 @@
     <button type="button" data-s="time" aria-pressed="false">時間配分</button>
   </div>
 
-  <div class="strat" data-s="score">
+  <div class="strat two" data-s="score">
     <div class="card"><h2 class="h">1問5点ではない</h2>
       <p>L&amp;R は配点が公表されていません。全200問の正答数（素点）を統計処理（等化）で L 5〜495・R 5〜495、合計10〜990点の5点刻みに換算します。「Part 7 は54問だから270点」という計算は成り立ちません。</p>
       <p><strong>誤答の減点はありません。</strong>分からない問題も必ずマークします。</p></div>
@@ -161,7 +166,7 @@
     <h1>12ヶ月の計画</h1>
     <p class="muted">630 から 990 は1年では届かない前提で、「1年で 860、そこで満点を追うか判断する」設計です。期間・時間は一般的な目安で、個人の学習効率は測っていません。</p>
   </div>
-  <ol class="timeline" id="timeline"></ol>
+  <div class="road-g"><ol class="timeline" id="timeline"></ol><div class="col">
   <div class="card note">
     <h2 class="h">この計画の穴</h2>
     <ul class="plain">
@@ -177,6 +182,7 @@
       <tr><td><b>満点特化</b></td><td>990点攻略系の高負荷教材</td><td>Part 2 間接応答、Part 6 の後方根拠など。<b>860 到達後に投入。</b></td></tr>
       <tr><td><b>日常の精度訓練</b></td><td>このアプリのドリル</td><td>実測のエラーパターンに合わせてある。</td></tr>
     </tbody></table></div></div>
+  </div></div>
 </section>
 
 <!-- ============ RECORD ============ -->
@@ -190,6 +196,7 @@
     <div class="card" id="syncCard"><h2 class="h">端末間同期</h2><div id="syncBox"><p class="muted">同期ライブラリを読み込み中…</p></div></div>
   </div>
   <div class="card"><h2 class="h">分野別</h2><div id="catTable"></div></div>
+  <div class="grid-2"><div class="card"><h2 class="h">表示</h2><p class="muted sm">文字の大きさ</p><div class="seg" id="sizeSeg" aria-label="文字の大きさ"><button type="button" data-size="s">小さい</button><button type="button" data-size="m">標準</button><button type="button" data-size="l">大きい</button></div><p class="muted sm" style="margin-top:14px">明るさ</p><div class="seg" id="themeSeg" aria-label="明るさ"><button type="button" data-theme="system">端末に合わせる</button><button type="button" data-theme="light">ライト</button><button type="button" data-theme="dark">ダーク</button></div></div>
   <div class="card"><h2 class="h">データ</h2>
     <div class="btn-row">
       <button class="btn" type="button" id="exportBtn">記録を書き出す（JSON）</button>
@@ -201,15 +208,17 @@
       <div class="btn-row"><button class="btn danger" type="button" id="resetYes">消す</button><button class="btn" type="button" id="resetNo">やめる</button></div>
     </div>
     <p class="muted sm" id="dataMsg"></p>
-  </div>
-  <p class="foot muted sm">v1.0.0 · 問題は自作。TOEIC は ETS の登録商標です。このアプリは ETS および IIBC と関係ありません。</p>
+  </div></div>
+  <p class="foot muted sm">v1.1.0 · 問題は自作。Part 2 の音声は端末の読み上げ機能。TOEIC は ETS の登録商標です。このアプリは ETS および IIBC と関係ありません。</p>
 </section>
 
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
-<script src="./data.js"></script>
-<script src="./app.js"></script>
+<script src="./data.js?v=1.1.0"></script>
+<script src="./data2.js?v=1.1.0"></script>
+<script src="./app.js?v=1.1.0"></script>
 </body>
 </html>
