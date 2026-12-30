@@ -262,3 +262,10 @@ button.chip{font:inherit;font-size:.806rem;font-weight:700;cursor:pointer;min-he
  .rr{grid-template-columns:1fr 56px 84px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* v1.3.0 単語・模試 */
+.wd{display:grid;gap:10px}.wd .w{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.wd .w strong{font-size:1.75rem;line-height:1.25;font-family:"Mulish",var(--f)}.wd .w span{font-size:.8rem;font-weight:700;color:var(--ink2);background:var(--sf2);border-radius:var(--r-pill);padding:3px 11px}.wd .w .btn{margin-left:auto}
+.wd .ex{font-size:1.06rem;line-height:1.75;font-family:"Mulish",var(--f)}.wd .ex b{color:var(--acc);font-weight:800}.wd .tr{color:var(--ink2);line-height:1.75}
+.lr small{font-size:.85rem;font-variant-numeric:tabular-nums}.lr small.up{color:var(--ok)}.lr small.dn{color:var(--bad)}
+.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#checkBox .btn-row{margin-top:12px}
