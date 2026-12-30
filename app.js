@@ -1,4 +1,4 @@
-/* TOEIC 990 Mastery v1.4.2 */
+/* TOEIC 990 Mastery v1.5.0 */
 (()=>{'use strict';
 const D=window.TOEIC_DATA, ITEMS=D.items, BY=new Map(ITEMS.map(x=>[x.id,x]));
 const CATS=[
@@ -84,9 +84,9 @@ function menu(){const {st,all}=stats(),d=today();const M={d,...(S.menu&&S.menu.d
  return{steps,next:steps.find(x=>!x.done&&!x.wait)}}
 function startStep(k){const x=menu().steps.find(z=>z.k===k);if(!x)return;const[title,ids]=x.go();if(!ids.length)return note('いま出せる問題がありません');begin({title:'今日のメニュー：'+title,ids,step:k})}
 /* 実力チェック：全パートから52問。解説は最後にまとめて出す */
-function startCheck(){const g=(c,n)=>{const m=new Map();ITEMS.filter(x=>x.cat===c).forEach(x=>{const k=x.passageId||x.id;(m.get(k)||m.set(k,[]).get(k)).push(x.id)});return shuffle([...m.values()]).slice(0,n).flat()};
- const one=pid=>ITEMS.filter(x=>x.passageId===pid).map(x=>x.id);const dp=shuffle(['p7-02','p7-03','p7-04','p7-05'])[0],sg=shuffle(SETS('p7s').filter(a=>a.length===3))[0];
- begin({title:'実力チェック',test:1,ids:[...g('p1',4),...g('p2',8),...g('p3',2),...g('p4',2),...shuffle(CATS.filter(c=>c.p5).flatMap(c=>g(c.k,2))),...g('p6',1),...sg,...one(dp)]})}
+function startCheck(){const {st}=stats(),few=L=>shuffle(L).sort((a,b)=>Math.max(...a.map(i=>st[i].n))-Math.max(...b.map(i=>st[i].n))),g=(c,n)=>few(SETS(c)).slice(0,n).flat();
+ const dp=few(SETS('p7').filter(a=>a.length===5))[0],sg=few(SETS('p7s').filter(a=>a.length===3))[0];
+ begin({title:'実力チェック',test:1,ids:[...g('p1',4),...g('p2',8),...g('p3',2),...g('p4',2),...shuffle(CATS.filter(c=>c.p5).flatMap(c=>g(c.k,2))),...g('p6',1),...sg,...dp]})}
 function SETS(c){const m=new Map();ITEMS.filter(x=>x.cat===c).forEach(x=>{const k=x.passageId||x.id;(m.get(k)||m.set(k,[]).get(k)).push(x.id)});return[...m.values()]}
 /* ハーフ模試：本番の半分（Listening 50問・Reading 50問）。Reading は本番と同じ速さになる37分30秒で打ち切る。解いた回数が少ない問題から選ぶ */
 const MOCK_RC=2250;
@@ -198,8 +198,8 @@ function renderDrill(){Q.res=false;const card=$('#drillCard');clearInterval(Q.ti
  if(x.passageId)h+=`<div class="d-psg ${au&&done&&lastQ?'open':''}">${au?audioPanel(x,s,done&&lastQ):passageHtml(x.passageId,s)}</div>`;
  h+=`<div class="d-body">${tx?`<button class="grab" type="button" data-act="fold" aria-expanded="${!Q.fold}"><i></i><span>${Q.fold?'設問を開く':'本文を広く見る'}</span>${ic('down')}</button>`:''}${tags}`;
  if(x.svg)h+=`<div class="p1">${x.svg}</div>`;
- h+=p2&&!done?`<div class="hear"><div class="aud-c">${s.test&&(snd||s.heard&&s.heard[id])?'<span class="muted sm">本番と同じく、流れるのは1回だけ</span>':`<button class="btn" type="button" data-act="say">${ic('snd')}${snd?'もう一度':'音声をONにして聞く'}</button>`}${s.test||!snd?'':rateSeg()}</div><p class="muted sm">${TTS?(x.cat==='p1'?'絵に合う英文を、流れる4つから選ぶ。':'質問と3つの応答が流れる。')+(s.test?'':'まず1回で選ぶ。'):'この端末では音声を出せません。英文を読んで選びます。'}</p>${TTS||x.cat==='p1'?'':`<p class="qtxt" lang="en">${q}</p>`}</div>`:x.cat==='p1'?'':wd?`<div class="wd"><p class="w"><strong lang="en">${q}</strong><span>${esc(x.pos)}</span>${TTS?`<button class="ib" type="button" data-sayw="${id}" aria-label="聞く">${ic('snd')}</button>`:''}</p><p class="ex" lang="en">${exH(x)}</p>${done?`<p class="tr">${esc(x.tr)}</p>`:''}</div>`:`<p class="qtxt" ${/[ぁ-ん]/.test(x.q)?'':'lang="en"'}>${fillQ}</p>`;
- h+=`<div class="opts ${p2&&!done&&TTS?'abc n'+x.opts.length:''} ${wd?'ja':''}" role="group" aria-label="選択肢">`+ord.map((oi,pos)=>{let cl='opt';if(done){if(oi===x.answer)cl+=' right';else if(pos===s.picked)cl+=' wrong';else cl+=' dim'}
+ h+=p2&&!done?`<div class="hear"><div class="aud-c">${s.test&&(snd||s.heard&&s.heard[id])?'<span class="muted sm">本番と同じく、流れるのは1回だけ</span>':`<button class="btn" type="button" data-act="say">${ic('snd')}${snd?'もう一度':'音声をONにして聞く'}</button>`}${s.test||!snd?'':rateSeg()}</div><p class="muted sm">${TTS?(x.cat==='p1'?'絵に合う英文を、流れる4つから選ぶ。':'質問と3つの応答が流れる。')+(unheard(s,x)?'聞くまで答えられない。':s.test?'':'まず1回で選ぶ。'):'この端末では音声を出せません。英文を読んで選びます。'}</p>${TTS||x.cat==='p1'?'':`<p class="qtxt" lang="en">${q}</p>`}</div>`:x.cat==='p1'?'':wd?`<div class="wd"><p class="w"><strong lang="en">${q}</strong><span>${esc(x.pos)}</span>${TTS?`<button class="ib" type="button" data-sayw="${id}" aria-label="聞く">${ic('snd')}</button>`:''}</p><p class="ex" lang="en">${exH(x)}</p>${done?`<p class="tr">${esc(x.tr)}</p>`:''}</div>`:`<p class="qtxt" ${/[ぁ-ん]/.test(x.q)?'':'lang="en"'}>${fillQ}</p>`;
+ h+=`<div class="opts ${!done&&unheard(s,x)?'lock':''} ${p2&&!done&&TTS?'abc n'+x.opts.length:''} ${wd?'ja':''}" role="group" aria-label="選択肢">`+ord.map((oi,pos)=>{let cl='opt';if(done){if(oi===x.answer)cl+=' right';else if(pos===s.picked)cl+=' wrong';else cl+=' dim'}
   return `<button type="button" class="${cl}" data-pos="${pos}" ${done?'disabled':''}><span class="l">${done&&oi===x.answer?ic('o',3.4):done&&pos===s.picked?ic('close',3.4):LT[pos]}</span><span ${wd?'':'lang="en"'}>${p2&&!done&&TTS?'':esc(x.opts[oi])}</span></button>`}).join('')+`</div>`;
  if(done){const ok=ord[s.picked]===x.answer,ap=LT[ord.indexOf(x.answer)];
   h+=`<div class="exp ${ok?'y':'n'}" role="status"><p class="v">${ic(ok?'o':'close',3)}${ok?'正解':`不正解<small>正解は ${ap}</small>`}</p>${wd?`<p class="ph"><b lang="en">${q}</b> ${esc(x.exp)}</p>`:`<p class="ph">${esc(x.topic)}</p><p>${enH(x.exp)}</p>`}</div>`;
@@ -211,7 +211,8 @@ function renderDrill(){Q.res=false;const card=$('#drillCard');clearInterval(Q.ti
  if(!done){s.qt0=Date.now();const key=au?x.passageId:p2||wd?id:null;if(snd&&key&&s.said!==key){s.said=key;speak(s);(s.heard=s.heard||{})[key]=1}if(s.mock&&!c.ls){let t0=Date.now();Q.timer=setInterval(()=>{const n=Date.now(),d=(n-t0)/1000;t0=n;s.rem=Math.max(0,s.rem-Math.min(d,5));const e=$('#rem');if(e){e.textContent='残り '+mmss(s.rem);e.classList.toggle('over',s.rem<300)}if(s.rem<=0){clearInterval(Q.timer);s.out=s.ids.slice(s.i);s.i=s.ids.length;renderDrill();note('時間切れです。残りは不正解として数えます')}},500)}else if(c.p5){const t=$('#timer');Q.timer=setInterval(()=>{const sec=Math.floor((Date.now()-s.qt0)/1000);if(t){t.textContent=`${sec} / 20秒`;t.classList.toggle('over',sec>20)}},500)}}
  else $('#nextBtn')?.focus({preventScroll:true});
  if(TTS&&speechSynthesis.speaking)playing(true)}
-function answer(pos){const s=Q.session;if(!s||s.picked!==null)return;const x=BY.get(s.ids[s.i]),ok=s.order[s.i][pos]===x.answer;
+const unheard=(s,x)=>CAT[x.cat].ls&&TTS&&!snd&&!(s.heard&&s.heard[AU(x.passageId)?x.passageId:x.id]);
+function answer(pos){const s=Q.session;if(!s||s.picked!==null)return;const x=BY.get(s.ids[s.i]);if(unheard(s,x))return note('先に音声を聞いてください。音を出せないときは × で中断できます');const ok=s.order[s.i][pos]===x.answer;
  s.picked=pos;const a={id:x.id,ok,at:Date.now(),ms:Date.now()-(s.qt0||Date.now())};s.log.push({...a,cat:x.cat,pos});S.attempts.push(a);if(!(AU(x.passageId)&&BY.get(s.ids[s.i+1])?.passageId===x.passageId))hush();if(s.test)return next();keep(s);Q.fold=false;renderDrill();if(x.cat==='wd')speak(s)}
 function testResult(card,s){const by={};s.log.forEach(r=>{const k=partOf(r.id);(by[k]=by[k]||[0,0])[1]++;if(r.ok)by[k][0]++});(s.out||[]).forEach(i=>{const k=partOf(i);(by[k]=by[k]||[0,0])[1]++});const[l,r]=lr(by);S.checks=(S.checks||[]).concat({t:Date.now(),by,...(s.mock?{m:1}:{})}).slice(-20);const pace=s.mock?[['p5',20],['p6',30],['p7',63]].map(([k,g])=>{const L=s.log.filter(a=>partOf(a.id)===k);return L.length?`<li>${PART[k]}：平均 <b>${Math.round(L.reduce((a,b)=>a+Math.min(b.ms,6e5),0)/L.length/1000)}秒</b>（目安 ${g}秒）</li>`:''}).join(''):'';
  const weak=Object.entries(by).map(([k,[a,b]])=>[k,a/b]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(a=>PART[a[0]]),bad=s.log.map((r,i)=>[r,i]).filter(a=>!a[0].ok);
@@ -278,7 +279,7 @@ const TL=[
  ['Month 1–3','文法の穴埋めと単語400','R 400','仮定法・時制の一致・倒置・準動詞・語法。範囲は有限なので最初に潰す。単語は1日20語で、約3週間で一巡する。'],
  ['Month 2–6','Listening の底上げ','L 430','Part 1 はディクテーション、Part 2 は間接応答の型集め、Part 3・4 はリーズニング。文法と並行。'],
  ['Month 6–9','複数文書参照','R 450','DP・TP だけを抽出して訓練。毎問「どの文書とどの文書を掛け合わせたか」を書き出す。'],
- ['Month 9–12','高負荷模試','860 突破','月に1回、このアプリのハーフ模試。受験の1〜2か月前からは公式問題集の200問を時間内で解く（復習を含めて1回約3時間）。860 を超えたら、990 を追うかを判断する。'],
+ ['Month 9–12','高負荷模試','860 突破','月に1回、このアプリのハーフ模試。2027年7月の回からは受験票が専用アプリに変わるので、申し込みの前に公式サイトで確かめる。受験の1〜2か月前からは公式問題集の200問を時間内で解く（復習を含めて1回約3時間）。860 を超えたら、990 を追うかを判断する。'],
  ['Month 12+','満点領域','990','860 から 990 は別競技。語彙の上積み、Part 2 間接応答の全型網羅、Listening の1問も落とさない精度。さらに数百時間。',true]];
 $('#timeline').innerHTML=TL.map(([m,h,g,p,late])=>`<li class="${late?'late':''}"><div class="tl-top"><span class="tl-m">${m}</span><span class="tl-h">${h}</span><span class="tl-g">目標 ${g}</span></div><p>${esc(p)}</p></li>`).join('');
 

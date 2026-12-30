@@ -68,7 +68,7 @@ add('voc',[
 ['eliminate','The new guidelines are intended to ___ any confusion about the refund policy.',['eliminate','illustrate','contaminate','designate'],'eliminate confusion＝混乱をなくす。'],
 ['waive','The airline will ___ the baggage fee for members of its rewards program.',['waive','wave','weave','weigh'],'waive a fee＝料金を免除する。Part 7 でも頻出。'],
 ['informative','The keynote speaker\'s remarks were brief but ___.',['informative','talkative','consecutive','lucrative'],'「短いが、ためになった」。lucrative は「もうかる」。'],
-['tentative','The two departments have reached a ___ agreement on the project schedule.',['tentative','fragile','vacant','drowsy'],'tentative agreement＝仮の合意。'],
+['tentative','The two departments have reached a ___ agreement on the project schedule.',['tentative','spacious','vacant','drowsy'],'tentative agreement＝仮の合意。'],
 ['resolve','The store manager is authorized to ___ disputes with customers.',['resolve','revolve','dissolve','involve'],'resolve a dispute＝もめごとを解決する。'],
 ['complete a form','Please ___ the enclosed form and return it by mail.',['complete','compete','compile','complicate'],'complete a form＝用紙に記入する（fill out と同じ）。'],
 ['innovative','The company is known for its ___ approach to product design.',['innovative','adjacent','overdue','perishable'],'innovative＝革新的な。overdue は「期限を過ぎた」。'],
