@@ -1,4 +1,4 @@
-/* TOEIC 990 Mastery v1.5.0 */
+/* TOEIC 990 Mastery v1.5.1 */
 (()=>{'use strict';
 const D=window.TOEIC_DATA, ITEMS=D.items, BY=new Map(ITEMS.map(x=>[x.id,x]));
 const CATS=[
@@ -51,7 +51,7 @@ function setSnd(on){snd=on;if(!on)hush();$$('[data-act=snd]').forEach(b=>{b.inne
  if(view!=='drill'||Q.res)return;const s=Q.session,x=s&&BY.get(s.ids[s.i]);if(!s||CAT[x.cat].ls||x.cat==='wd')renderDrill()}
 /* 上の帯。ふだんは画面名、問題を解いているあいだは「閉じる・何問目・時間」だけにする */
 function top(t,back,extra=''){$('#top').className='top';$('#top').innerHTML=(back?`<a class="ib" href="${back}" aria-label="戻る">${ic('back')}</a>`:'')+`<h1>${esc(t)}</h1>${extra}${sndB()}${themeB()}<a class="ib" href="#record" aria-label="記録と同期"><span class="sync-dot" id="syncDot"></span>${ic('record')}</a>`;Sync.setDot()}
-$('#nav').innerHTML=`<div class="brand"><img src="./icon.svg" alt="" width="40" height="40"><span>TOEIC 990<small>マスタリー</small></span></div>`+VIEWS.map(v=>`<a href="#${v}" data-view="${v}"><span class="pi">${ic(v)}</span>${VT[v]}</a>`).join('');
+$('#nav').innerHTML=`<div class="brand"><img src="./icon.svg?v=1.5.1" alt="" width="40" height="40"><span>TOEIC 990<small>マスタリー</small></span></div>`+VIEWS.map(v=>`<a href="#${v}" data-view="${v}"><span class="pi">${ic(v)}</span>${VT[v]}</a>`).join('');
 function dock(h){$('#dock').hidden=!h;$('#dock').innerHTML=h?`<div>${h}</div>`:''}
 function show(h){let[v,b='']=String(h||'home').split('/');if(v==='roadmap'){v='strategy';b='plan'}if(!VIEWS.includes(v))v='home';const same=v===view&&b===sub;sub=b;view=v;
  $$('.view').forEach(s=>s.hidden=s.dataset.view!==v);$$('#nav a').forEach(a=>{const on=a.dataset.view===v;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
